@@ -4,7 +4,7 @@ FACTORY_OWNER="angganovaherlambang"
 FACTORY_BASE="main"
 FACTORY_MAIN_CHECKOUT="C:/Users/Gengar/orca-bot-factory"
 FACTORY_STATUS_CONTEXT="factory/checks"
-FACTORY_PROJECT_TITLE="Puff · Product Factory"
+FACTORY_PROJECT_TITLE="orca-bot-factory · Factory"
 FACTORY_MAX_ROUNDS=2          # safety: only the owner may raise it
 FACTORY_PROTECTED_PATHS="factory/ tools/dev/verify.sh .github/"   # safety: a PR touching one never reaches approved by bots alone (verdict.sh parks it for the owner); only the owner may change it
 FACTORY_PROTECT_BRANCH="${FACTORY_PROTECT_BRANCH:-1}"      # safety: setup-github.sh protects FACTORY_BASE on GitHub (a PR with a green gate, no force-push or deletion; protect-branch.sh); only the owner may change it
@@ -13,7 +13,7 @@ FACTORY_WIP_OPUS=2
 FACTORY_WIP_SONNET=3
 FACTORY_WIP_PRS=3             # lean flow: at most this many PRs in flight (open, at a factory stage other than approved/parked)
 FACTORY_LIAISON_ISSUE=""           # the Dev ↔ Marketing liaison issue (Jared); empty = off until a pinned liaison issue exists
-FACTORY_APP="Godot"                # the app QA/Reviewer record and capture (app name or pid:N); run-app.sh runs Puff in Godot
+FACTORY_APP=""                     # the app QA/Reviewer record and capture (app name or pid:N); empty: this repository has no app to run
 FACTORY_EVIDENCE_BRANCH="factory-evidence"   # orphan branch holding evidence images/videos, embedded in PR comments
 FACTORY_QA_BATCH_SIZE=5            # small user-visible work: with this many PRs queued, QA uses them all for real in one run
 FACTORY_QA_BATCH_MAX_DAYS=3        # ...or when the oldest queued PR has waited this many days
@@ -55,5 +55,5 @@ FACTORY_LEASE_TTL="builder-*=240 checker=120 reviewer=120 qa=120"   # section gl
 FACTORY_BUDGET="${FACTORY_BUDGET:-}"                 # weekly token budget (budget.sh, #3): "all=<tokens> <section glob>=<tokens>", e.g. "all=1.5B builder-*=600M"; a station over it skips its slot (skip-budget); empty = off
 FACTORY_BUDGET_MAX_AGE_H="${FACTORY_BUDGET_MAX_AGE_H:-24}"   # budget.sh: Bot Metrics' summary.json older than this is not trusted (the station runs as before)
 FACTORY_HANDOFF_IDLE_MIN="${FACTORY_HANDOFF_IDLE_MIN:-0}"   # handoff.sh (#5): a run that resumes after a pause this long (minutes; the prompt cache lives 5, or 60 with the long cache) stops and leaves a note for a fresh run; 0 = off
-FACTORY_SHARED_TARGET="target"                      # the worktree build folder shared through the build pool (build-slot.sh; Rust: target); empty = none
-FACTORY_CHAT_LANGUAGE="Vietnamese"                  # the language of the end-of-run summary sent to the owner's chat
+FACTORY_SHARED_TARGET=""                            # the worktree build folder shared through the build pool (build-slot.sh; Rust: target); empty = none, and this repository builds no such folder
+FACTORY_CHAT_LANGUAGE="Indonesian"                  # the language of the end-of-run summary sent to the owner's chat
