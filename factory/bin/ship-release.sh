@@ -16,7 +16,7 @@ kind="${1:?kind milestone|hotfix}"; ref="${2:?milestone number or PR}"; ver="${3
 [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version must be x.y.z, not '$ver'"
 mkdir -p "$STATE_DIR/releases" "$STATE_DIR/logs"
 if [ -z "${RELEASE_LOCKED:-}" ]; then
-	rc=0; RELEASE_LOCKED=1 lockf -k -t 0 "$STATE_DIR/release.lock" "$0" "$@" || rc=$?
+	rc=0; RELEASE_LOCKED=1 lock_run 0 "$STATE_DIR/release.lock" "$0" "$@" || rc=$?
 	[ "$rc" != 75 ] || { echo "RELEASE=wait (another release holds $STATE_DIR/release.lock)"; exit 0; }
 	exit "$rc"
 fi

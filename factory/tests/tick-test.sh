@@ -45,7 +45,9 @@ chmod +x "$bin"/*.sh "$T/orca" "$T/slot"
 export ORCA="$T/orca" SLOT="$T/slot" FACTORY_STATIONS="$T/stations.tsv"
 fails=0
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: expected '$2', got '$3'"; fails=$((fails + 1)); fi; }
-at() { TZ=Asia/Ho_Chi_Minh date -j -f '%Y-%m-%d %H:%M:%S' "$1:00" +%s; }
+# BSD date parses a given time with -j -f, GNU date with -d; try one, then the other.
+at() { TZ=Asia/Ho_Chi_Minh date -j -f '%Y-%m-%d %H:%M:%S' "$1:00" +%s 2>/dev/null ||
+	TZ=Asia/Ho_Chi_Minh date -d "$1:00" +%s; }
 table() { printf '#key\tbot\tname\tchain\teffort\tcron\tgrace\tprecheck\tsection\ttask\n' >"$FACTORY_STATIONS"; printf '%s\n' "$@" | tr '|' '\t' >>"$FACTORY_STATIONS"; }
 reset() { rm -rf "$N" "$T/orca.log" "$T/idn" "$T/slots" "$T/slot.calls" "$T/list.json" "$T/runs.json"; mkdir -p "$N"; : >"$runs"; }
 tick() { TICK_NOW="$(at "$1")" "$bin/tick.sh" >/dev/null 2>&1; }

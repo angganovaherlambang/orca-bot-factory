@@ -48,7 +48,7 @@ ascript() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; 
 cmd="${1:-}"; [ $# -gt 0 ] && shift
 case "$cmd" in
 up)
-	[ -n "${VM_UP_LOCKED:-}" ] || { rc=0; VM_UP_LOCKED=1 lockf -k -t "${FACTORY_VM_LOCK_WAIT:-600}" "$VMS/up.lock" "$0" up || rc=$?; exit "$rc"; }
+	[ -n "${VM_UP_LOCKED:-}" ] || { rc=0; VM_UP_LOCKED=1 lock_run "${FACTORY_VM_LOCK_WAIT:-600}" "$VMS/up.lock" "$0" up || rc=$?; exit "$rc"; }
 	if [ "${FACTORY_VM_FOR:-}" != release ] && [ -n "$(find "$VMS/release-wants" -mmin -60 2>/dev/null)" ]; then
 		busy "the guest is reserved for a release smoke"
 	fi

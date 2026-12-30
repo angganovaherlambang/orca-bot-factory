@@ -33,6 +33,34 @@ RUNS="$STATE_DIR/runs.jsonl"
 STAGES="${FACTORY_STAGES:-idea ready building review approved needs-human}"
 
 die() { echo "factory: $*" >&2; exit 1; }
+# Runs a command while holding one exclusive lock, on every platform the factory may sit on.
+#   lock_run <seconds to wait> <lock path> <command...>
+# BSD lockf is used where it exists (macOS), then util-linux flock, then a POSIX mkdir fallback for
+# machines that ship neither, such as Git Bash on Windows. Waiting out the timeout exits 75, the code
+# lockf uses and every caller here already handles; any other code is the command's own.
+# The fallback writes the holder's pid, so a run killed outright leaves a lock the next caller clears
+# rather than wedging the factory, which is what lockf gives for free by holding a kernel lock.
+lock_run() { # seconds lock command...
+	local secs="$1" lock="$2"; shift 2
+	if command -v lockf >/dev/null 2>&1; then lockf -k -t "$secs" "$lock" "$@"; return $?; fi
+	if command -v flock >/dev/null 2>&1; then
+		local rc=0; flock -w "$secs" "$lock" "$@" || rc=$?
+		[ "$rc" -ne 1 ] || rc=75 # flock reports a lost race as 1; say 75 like lockf
+		return "$rc"
+	fi
+	local dir="$lock.lockd" waited=0 held rc=0
+	mkdir -p "$(dirname "$lock")" 2>/dev/null || true
+	until mkdir "$dir" 2>/dev/null; do
+		held="$(cat "$dir/pid" 2>/dev/null || true)"
+		if [ -n "$held" ] && ! kill -0 "$held" 2>/dev/null; then rm -rf "$dir"; continue; fi
+		[ "$waited" -lt "$secs" ] || return 75
+		sleep 1; waited=$((waited + 1))
+	done
+	echo $$ >"$dir/pid" 2>/dev/null || true
+	"$@" || rc=$?
+	rm -rf "$dir"
+	return "$rc"
+}
 # Digest issue: the saved number (FACTORY_DIGEST_ISSUE in project.env) if that issue is still open, else the lowest open issue labeled
 # factory:digest. Reads REST (consistent at once), not Search, which can lag a few seconds after an issue is created. Prints the number, empty if none; fails if gh fails.
 digest_issue() {

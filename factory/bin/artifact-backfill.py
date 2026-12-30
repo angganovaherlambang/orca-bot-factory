@@ -116,7 +116,9 @@ def main():
     if not dry:
         A.mkdir(parents=True, exist_ok=True)
     for src, fields in candidates(S, repo, branch):
-        rel = str(src.relative_to(S))
+        # as_posix(), not str(): str() uses the platform separator, so on Windows the recorded
+        # "from" would read design\38\README.md and never match a path written on another machine.
+        rel = src.relative_to(S).as_posix()
         if rel in seen:
             continue
         mt = fields.pop("mtime", None) or src.stat().st_mtime

@@ -48,7 +48,10 @@ case "$what" in
 		[ -n "$title" ] || title="$(sed -E 's#^https?://##; s#[?#].*$##; s#/$##' <<<"$url")" ;;
 	*)
 		[ -f "$what" ] || { echo "factory: no such file: $what" >&2; exit 2; }
-		size="$(stat -f %z "$what" 2>/dev/null || stat -c %s "$what")"
+		# GNU stat reads -f as "filesystem status" and prints that block on stdout before failing, so the
+		# BSD attempt has to be silenced on stdout too, not just stderr, or size picks up the whole dump.
+		size="$(stat -f %z "$what" 2>/dev/null || true)"
+		case "$size" in '' | *[!0-9]*) size="$(stat -c %s "$what")" ;; esac
 		max="${FACTORY_ARTIFACT_MAX:-2147483648}"
 		[ "$size" -le "$max" ] || { echo "factory: $what is $size bytes, over the $max byte limit; not stored" >&2; exit 2; }
 		name="$(basename "$what")"; ext="$(tr '[:upper:]' '[:lower:]' <<<"${name##*.}")"

@@ -71,9 +71,11 @@ if [ "$fresh_config" = 1 ]; then
 		python3 -I - "$f/config.sh" "$1" "$2" <<'PY'
 import re, sys
 p, k, v = sys.argv[1:]
-s = open(p, encoding="utf-8").read()
+# newline="": keep the file's own line endings. Text mode would write CRLF on Windows and leave
+# config.sh the one installed file that differs from every other.
+s = open(p, encoding="utf-8", newline="").read()
 s = re.sub(rf'^{k}="[^"]*"', f'{k}="{v}"', s, count=1, flags=re.M)
-open(p, "w", encoding="utf-8").write(s)
+open(p, "w", encoding="utf-8", newline="").write(s)
 PY
 	}
 	case "$slug" in */*) set_cfg FACTORY_REPO "$slug"; set_cfg FACTORY_OWNER "${slug%%/*}" ;; esac

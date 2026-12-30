@@ -107,7 +107,11 @@ fi
 # atomic, or several runs at once all see "room left".
 # lockf holds a kernel lock on the file for the whole run and drops it when the process dies, so no stale lock is left.
 # -k keeps the file (deleting it would let a run waiting on the old inode and a run creating a new file both get in). Waits up to 30 seconds.
-[ -n "${CLAIM_LOCKED:-}" ] || CLAIM_LOCKED=1 exec lockf -k -t "${FACTORY_CLAIM_LOCK_WAIT:-60}" "$STATE_DIR/claim.lock" "$0" "$@"
+# lock_run is a shell function, so it cannot be exec'd: run it and pass its exit code on instead.
+if [ -z "${CLAIM_LOCKED:-}" ]; then
+	rc=0; CLAIM_LOCKED=1 lock_run "${FACTORY_CLAIM_LOCK_WAIT:-60}" "$STATE_DIR/claim.lock" "$0" "$@" || rc=$?
+	exit "$rc"
+fi
 if [ -n "$take" ]; then
 	reprint_claim && exit 0
 fi
